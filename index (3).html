@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radio Gelombang</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dfe7e4;--ink:#12302f;--panel:#f6f9f7;--dial:#f2c14e;--needle:#c92a3a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0f2223;--ink:#e4efec;--panel:#193334;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px "Barlow Semi Condensed",system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:0 14px 30px}
+header{position:sticky;top:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 0 10px}
+h1{margin:0 0 8px;font-size:1.5rem}
+.dial{position:relative;height:74px;border-radius:12px;background:repeating-linear-gradient(90deg,#12302f 0 2px,transparent 2px 12px) 0 100%/100% 22px no-repeat,var(--dial);color:#12302f;overflow:hidden}
+.needle{position:absolute;top:0;bottom:0;width:4px;left:4%;background:var(--needle);transition:left .6s}
+#now{position:absolute;top:8px;left:12px;right:12px;font-size:1.35rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--dial)}
+#status{min-height:1.4em;margin:6px 0}
+.row{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+input,select,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid #6a8a87;border-radius:8px;padding:9px 12px}
+input[type=search]{flex:1;min-width:0}
+input[type=range]{flex:1;padding:0;accent-color:var(--needle)}
+button{cursor:pointer;font-weight:600}
+:focus-visible{outline:3px solid var(--needle)}
+#play{background:var(--ink);color:var(--bg);min-width:96px}
+li{display:flex;gap:8px;list-style:none;border-bottom:1px solid #6a8a8766;padding:4px 0}
+ul{padding:0;margin:0}
+li button{border:0;background:none;text-align:left}
+.st{flex:1;min-width:0;overflow-wrap:anywhere}
+.st small{display:block;font-weight:400;opacity:.75}
+li.on{background:var(--panel);box-shadow:inset 4px 0 var(--needle)}
+
+/* radio tahun 80-an */
+header{position:static;background:none}
+.set{color:#181818;background:linear-gradient(#e6e6e2,#a9aaa6);border:3px solid #222;border-radius:18px;padding:12px;box-shadow:inset 0 2px #fff,0 8px 0 #333;margin:26px 0 20px;position:relative}
+.set::before{content:"";position:absolute;left:18%;right:18%;top:-27px;height:21px;border:7px solid #2b2b2b;border-bottom:0;border-radius:14px 14px 0 0}
+h1{text-align:center;font-style:italic;letter-spacing:.04em;margin-bottom:10px}
+.speakers{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.spk{width:38%;aspect-ratio:1;border-radius:50%;border:6px solid #2b2b2b;background:radial-gradient(#777 0 1.5px,#151515 2px) 0 0/8px 8px}
+.led{width:14px;height:14px;border-radius:50%;background:#511}
+.live .led{background:#ff3b30;box-shadow:0 0 10px 3px #ff3b30}
+.live .spk{animation:beat .5s infinite alternate}
+@keyframes beat{to{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.live .spk{animation:none}}
+.dial{height:92px;border:5px solid #222;border-radius:6px;background:repeating-linear-gradient(90deg,#f2c14e 0 1px,transparent 1px 10px) 0 100%/100% 14px no-repeat,#201a12;color:#f2c14e}
+#now{background:#201a12}
+.mhz{position:absolute;left:8px;right:8px;bottom:18px;display:flex;justify-content:space-between;font-size:.85rem}
+.set button{color:#eee;background:linear-gradient(#4a4a4a,#1c1c1c);border:1px solid #000;border-radius:4px;box-shadow:0 4px 0 #000}
+.set button:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.set #play{background:#c92a3a;min-width:96px}
+#status{color:#181818;text-align:center;font-weight:600}
+.set .row{margin:10px 0 4px}
+
+/* gaya 90-an: tape CD hitam membulat, layar LCD */
+.set{color:#eee;background:linear-gradient(#4b4e57,#17181c 55%,#292b31);border:2px solid #000;border-radius:70px 70px 30px 30px;padding:18px 14px}
+.set::before{left:24%;right:24%;border-color:#8c909b;border-radius:30px 30px 0 0}
+.set h1{font-style:normal;color:#c9cdd8;letter-spacing:.2em}
+.spk{border:8px ridge #9ca0ab}
+.led{background:#123}
+.live .led{background:#3df;box-shadow:0 0 10px 3px #3df}
+.dial{background:#a9c7a1;color:#14240f;border:6px solid #0a0a0a;border-radius:14px;box-shadow:inset 0 3px 8px #0006;font-family:"Courier New",monospace}
+#now{background:none;top:14px;text-align:center}
+.mhz,.needle{display:none}
+.dial::after{content:"FM STEREO   MEGA BASS";white-space:pre;position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:.8rem}
+.set button,.set #play{color:#111;background:linear-gradient(#f4f5f8,#9a9ea8);border-radius:999px;box-shadow:0 3px 0 #000}
+.set #play{background:linear-gradient(#8ff0ff,#1ea7c4)}
+#status{color:#8ff0ff}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="set" id="set">
+<h1>Radio Gelombang</h1>
+<div class="speakers"><div class="spk"></div><div class="led"></div><div class="spk"></div></div>
+<div class="dial"><div class="needle" id="needle"></div><div id="now">Pilih stasiun</div><div class="mhz" aria-hidden="true"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div></div>
+<div id="status" role="status"></div>
+<div class="row"><button id="prev" aria-label="Stasiun sebelumnya">⏮</button><button id="play">Putar</button><button id="next" aria-label="Stasiun berikutnya">⏭</button><input id="vol" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Volume"></div>
+</div>
+<form class="row" id="form"><input type="search" id="q" placeholder="Cari nama stasiun" aria-label="Cari nama stasiun"><button>Cari</button></form>
+<div class="row"><select id="country" aria-label="Negara"><option value="SB">Sumatera Barat</option><option value="ID">Indonesia</option><option value="MY">Malaysia</option><option value="SG">Singapura</option><option value="JP">Jepang</option><option value="GB">Inggris</option><option value="US">Amerika Serikat</option><option value="">Semua negara</option></select><button id="favs">Favorit</button></div>
+<details><summary>Radio saya</summary>
+<form id="mine"><div class="row"><input id="mn" placeholder="Nama radio" aria-label="Nama radio" required style="flex:1;min-width:0"></div>
+<div class="row"><input id="mu" type="url" placeholder="https://alamat-streaming" aria-label="Alamat streaming" required style="flex:1;min-width:0"><button>Simpan</button></div></form>
+<button id="del" type="button">Hapus radio saya</button></details>
+</header>
+<ul id="list"></ul>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const servers=['de1','de2','fi1','nl1','at1'].map(s=>`https://${s}.api.radio-browser.info`);
+const audio=new Audio();
+let list=[],cur=null,hls=null,favs=[],showFav=false,req=0;
+try{favs=JSON.parse(localStorage.getItem('favs'))||[]}catch(e){}
+const say=t=>$('status').textContent=t;
+const LNT={stationuuid:'d8caeff5-5f9d-41b1-8f2c-762f2b164b55',name:'Radio Luhak Nan Tuo 102.5 FM',url_resolved:'https://stream2.jejestreaming.com:8100/stream',tags:'Batusangkar, Tanah Datar',bitrate:56,hls:0};
+let own=null;
+try{own=JSON.parse(localStorage.getItem('own'))}catch(e){}
+function pin(a){
+  const b=pinLnt(a.filter(x=>!own||x.stationuuid!==own.stationuuid));
+  return own?[own,...b]:b;
+}
+function pinLnt(a){
+  const c=$('country').value,q=$('q').value.trim().toLowerCase();
+  if((c&&c!=='ID'&&c!=='SB')||!LNT.name.toLowerCase().includes(q))return a;
+  return [LNT,...a.filter(x=>x.stationuuid!==LNT.stationuuid&&!/luhak nan tuo/i.test(x.name))];
+}
+
+async function load(){
+  const id=++req;showFav=false;$('favs').textContent='Favorit';say('Memuat stasiun…');
+  const sb=$('country').value==='SB',q=$('q').value.trim().toLowerCase();
+  const base={hidebroken:true,order:'clickcount',reverse:true,limit:80};
+  if(!sb){
+    base.is_https=true;
+    if($('country').value)base.countrycode=$('country').value;
+    if(q)base.name=q;
+  }else base.countrycode='ID';
+  const searches=sb?[...['West Sumatra','Sumatera Barat','Sumatra Barat'].map(state=>({state})),
+    ...['Padang','Bukittinggi','Payakumbuh','Solok','Pariaman','Batusangkar','Pasaman','Minang','Harau'].map(name=>({name}))]:[{}];
+  for(const server of servers){
+    try{
+      const parts=await Promise.all(searches.map(async x=>{
+        const r=await fetch(`${server}/json/stations/search?${new URLSearchParams({...base,...x})}`,{signal:AbortSignal.timeout(8000)});
+        if(!r.ok)throw 0;
+        return r.json();
+      }));
+      if(id!==req)return;
+      let data=[...new Map(parts.flat().map(x=>[x.stationuuid,x])).values()];
+      data=sb?data.filter(x=>x.name.toLowerCase().includes(q)&&!/sid[ei]mp|padang lawas/i.test(x.name)):data.filter(x=>x.url_resolved.startsWith('https:'));
+      list=pin(data);
+      say(list.length?`${list.length} stasiun`:'Tidak ditemukan. Coba nama atau negara lain.');
+      return render();
+    }catch(e){}
+  }
+  if(id!==req)return;
+  list=pin([]);render();
+  say('Daftar stasiun gagal dimuat. Periksa internet, lalu tekan Cari.');
+}
+
+function render(){
+  $('list').replaceChildren(...(showFav?favs:list).map(s=>{
+    const li=document.createElement('li'),a=document.createElement('button'),f=document.createElement('button'),m=document.createElement('small');
+    if(cur&&cur.stationuuid===s.stationuuid)li.className='on';
+    a.className='st';a.textContent=s.name.trim();
+    m.textContent=[s.tags.split(',').slice(0,3).join(', '),s.bitrate?s.bitrate+' kbps':''].filter(Boolean).join(' | ');
+    a.append(m);a.onclick=()=>play(s);
+    const has=favs.some(x=>x.stationuuid===s.stationuuid);
+    f.textContent=has?'★':'☆';f.setAttribute('aria-label',has?'Hapus favorit':'Tambah favorit');
+    f.onclick=()=>{
+      favs=has?favs.filter(x=>x.stationuuid!==s.stationuuid):[...favs,s];
+      try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}
+      render();
+    };
+    li.append(a,f);return li;
+  }));
+}
+
+function play(s){
+  cur=s;stop();
+  $('now').textContent=s.name.trim();
+  const arr=showFav?favs:list,i=arr.findIndex(x=>x.stationuuid===s.stationuuid);
+  $('needle').style.left=(4+92*Math.max(i,0)/Math.max(arr.length-1,1))+'%';
+  say('Menyambungkan…');
+  if((s.hls||s.url_resolved.includes('.m3u8'))&&window.Hls&&Hls.isSupported()){
+    hls=new Hls();hls.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)fail()});
+    hls.loadSource(s.url_resolved);hls.attachMedia(audio);
+  }else audio.src=s.url_resolved;
+  audio.play().catch(e=>{if(e.name==='NotAllowedError')say('Tekan Putar untuk memulai.')});
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:s.name});
+  render();
+}
+function stop(){
+  if(hls){hls.destroy();hls=null}
+  audio.pause();audio.removeAttribute('src');audio.load();
+}
+const fail=()=>say('Stasiun ini sedang tidak bisa diputar. Coba stasiun lain.');
+audio.onerror=()=>{if(audio.getAttribute('src'))fail()};
+audio.onplaying=()=>{say('Siaran langsung');$('play').textContent='Berhenti'};
+audio.onpause=()=>$('play').textContent='Putar';
+for(const ev of ['playing','pause','waiting','emptied','error'])audio.addEventListener(ev,()=>$('set').classList.toggle('live',ev==='playing'));
+audio.onwaiting=()=>say('Menyambungkan…');
+function step(d){
+  const a=showFav?favs:list;if(!a.length)return;
+  const i=a.findIndex(x=>cur&&x.stationuuid===cur.stationuuid);
+  play(a[i<0?0:(i+d+a.length)%a.length]);
+}
+$('play').onclick=()=>{
+  if(!cur)return step(1);
+  if(audio.paused)play(cur);else{stop();say('Berhenti')}
+};
+$('prev').onclick=()=>step(-1);
+$('next').onclick=()=>step(1);
+$('vol').oninput=e=>audio.volume=e.target.value;
+audio.volume=.8;
+$('form').onsubmit=e=>{e.preventDefault();load()};
+$('country').onchange=load;
+$('favs').onclick=()=>{
+  if(showFav)return load();
+  req++;showFav=true;$('favs').textContent='Semua stasiun';
+  say(favs.length?`${favs.length} favorit`:'Belum ada favorit. Tekan ☆ pada stasiun.');render();
+};
+$('mine').onsubmit=e=>{
+  e.preventDefault();
+  own={stationuuid:'radio-saya',name:$('mn').value.trim(),url_resolved:$('mu').value.trim(),tags:'Radio saya',bitrate:0,hls:0};
+  try{localStorage.setItem('own',JSON.stringify(own))}catch(err){}
+  load().then(()=>play(own));
+};
+$('del').onclick=()=>{
+  if(cur&&cur.stationuuid==='radio-saya'){stop();cur=null;$('now').textContent='Pilih stasiun'}
+  own=null;$('mine').reset();
+  try{localStorage.removeItem('own')}catch(e){}
+  load();
+};
+if(own){$('mn').value=own.name;$('mu').value=own.url_resolved}
+load();
+</script>
+</body>
+</html>
